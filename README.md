@@ -1,5 +1,4 @@
-# LLM: Closed-Loop End-to-End Driving with Large Language Models
-*An end-to-end, closed-loop, language-based autonomous driving framework, which interacts with the dynamic environment via multi-modal multi-view sensor data and natural language instructions.*
+# LLM: Closed-Loop End-to-End Driving with Large Language
 
 [[Dataset(OpenXlab)](https://openxlab.org.cn/datasets/deepcs233/LMDrive)]
 
@@ -329,5 +328,6 @@ This implementation is based on code from several repositories.
 
 ## License
 All code within this repository is under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+"# LLM-Auto-Vehicles" 
 "# LLM-Auto-Vehicles" 
 "# LLM-Auto-Vehicles" 

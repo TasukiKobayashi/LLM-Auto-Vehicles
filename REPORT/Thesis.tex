@@ -1,0 +1,812 @@
+\documentclass[12pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{soul} %
+
+\setlength\emergencystretch{3em}
+
+\geometry{
+left=2.5cm,
+right=2.5cm,
+top=2.5cm,
+bottom=2.5cm,
+headheight=15pt
+}
+
+\setstretch{1.15}
+
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\hypersetup{
+colorlinks=true,
+linkcolor=black,
+filecolor=black,
+urlcolor=black,
+citecolor=black,
+allcolors=black,
+plainpages=false,
+pdfpagelabels=true
+}
+
+% Front-matter heading names (USTH template uses upper case)
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\refname}{REFERENCES}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% Section numbering in the USTH style:  I/  II/  III/ ...
+\renewcommand{\thesection}{\Roman{section}/}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+\lstset{
+basicstyle=\ttfamily\small,
+breaklines=true,
+frame=single,
+numbers=left,
+numberstyle=\tiny\color{gray},
+commentstyle=\color{green!40!black},
+keywordstyle=\color{blue},
+stringstyle=\color{red}
+}
+
+\begin{document}
+
+%------------------------------------------------------------------
+% TITLE PAGE  (USTH ICT Bachelor thesis template)
+%------------------------------------------------------------------
+\begin{titlepage}
+\centering
+
+{\small UNIVERSITY OF SCIENCE AND TECHNOLOGY OF HANOI\par}
+\vspace{0.12cm}
+{\small\bfseries DEPARTMENT OF INFORMATION AND COMMUNICATION TECHNOLOGY\par}
+\vspace{1.0cm}
+
+\IfFileExists{usth.png}{%
+\includegraphics[width=0.42\textwidth]{usth.png}
+}{%
+\fbox{\parbox[c][3.2cm][c]{0.42\textwidth}{\centering USTH logo missing}}
+}
+
+\vspace{1.4cm}
+
+{\LARGE\bfseries BACHELOR THESIS\par}
+\vspace{1.0cm}
+
+{\large By\par}
+\vspace{0.3cm}
+{\Large\bfseries Dinh Duc Anh\par}
+\vspace{0.2cm}
+{\normalsize 22BA13010 --- ICT --- anhdd.22ba13010@usth.edu.vn\par}
+
+\vspace{1.0cm}
+
+{\large \textbf{Title:}\par}
+\vspace{0.3cm}
+{\LARGE\bfseries Autonomous Driving Car End-to-End\\Using Machine Learning Method\par}
+
+\vspace{1.6cm}
+
+{\large
+\begin{tabular}{r@{\quad}l}
+\textbf{Supervisor:} & Msc. Le Nhu Chu Hiep \
+\end{tabular}\par}
+
+\vfill
+
+{\large Hanoi, June - 2026\par}
+\end{titlepage}
+
+%------------------------------------------------------------------
+% CERTIFICATE / QUALIFICATION PAGE
+%------------------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\vspace*{2cm}
+\noindent To whom it may concern,
+\vspace{0.6cm}
+
+\noindent I, Msc. Le Nhu Chu Hiep, certify that the thesis / internship report of
+Mr. \textbf{Dinh Duc Anh} is qualified to be presented in the
+Internship Jury 2025--2026.
+
+\vspace{2cm}
+\noindent\hfill\begin{minipage}{6cm}
+\centering
+Hanoi, \rule{3cm}{0.4pt}\\[1.4cm]
+Supervisor's signature\\[1.2cm]
+\rule{5cm}{0.4pt}
+\end{minipage}
+
+%------------------------------------------------------------------
+% FRONT MATTER
+%------------------------------------------------------------------
+\pagenumbering{roman}
+
+\newpage
+\phantomsection
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\newpage
+\phantomsection
+\section*{ACKNOWLEDGEMENTS}
+\addcontentsline{toc}{section}{ACKNOWLEDGEMENTS}
+
+I am deeply grateful to my supervisor, whose steady guidance shaped this project from beginning to end. What I learned during my years at USTH is what made this work possible, and I sincerely thank the university's teaching staff --- the ICT department in particular --- for that foundation. My thanks also go to the open-source autonomous-driving and simulation communities, whose freely shared tools underpinned much of the experimentation reported here.
+
+\newpage
+\phantomsection
+\section*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{section}{LIST OF ABBREVIATIONS}
+
+\begin{tabular}{@{}ll@{}}
+\textbf{AV}       & Autonomous Vehicle \\
+\textbf{AI}       & Artificial Intelligence \\
+\textbf{BEV}      & Bird's-Eye View \\
+\textbf{CARLA}    & Car Learning to Act (driving simulator) \\
+\textbf{CNN}      & Convolutional Neural Network \\
+\textbf{DS}       & Driving Score \\
+\textbf{FOV}      & Field of View \\
+\textbf{FPS}      & Frames Per Second \\
+\textbf{GRU}      & Gated Recurrent Unit \\
+\textbf{IS}       & Infraction Score \\
+\textbf{LiDAR}    & Light Detection and Ranging \\
+\textbf{LLM}      & Large Language Model \\
+\textbf{ML}       & Machine Learning \\
+\textbf{MLP}      & Multi-Layer Perceptron \\
+\textbf{PID}      & Proportional--Integral--Derivative (controller) \\
+\textbf{RC}       & Route Completion \\
+\textbf{RGB}      & Red--Green--Blue (image) \\
+\textbf{USTH}     & University of Science and Technology of Hanoi \\
+\textbf{VLLM}     & Vision Large Language Model \\
+\end{tabular}
+
+\newpage
+\phantomsection
+\listoftables
+\addcontentsline{toc}{section}{LIST OF TABLES}
+
+\newpage
+\phantomsection
+\listoffigures
+\addcontentsline{toc}{section}{LIST OF FIGURES}
+
+\newpage
+\phantomsection
+\section*{ABSTRACT}
+\addcontentsline{toc}{section}{ABSTRACT}
+
+Despite significant recent progress, modern autonomous driving systems still struggle with long-tail events and challenging urban scenarios, and they cannot interact with human passengers or navigation software using natural language. Conventional approaches rely on fixed-format inputs --- raw sensor data and predefined target waypoints --- which restricts the vehicle's ability to comprehend high-level human intent and react to unforeseen situations. This thesis presents an end-to-end, closed-loop autonomous driving framework that follows free-form natural-language instructions while driving in a realistic simulator. The proposed system couples a multi-modal vision encoder, which fuses multi-view camera and LiDAR data into a compact set of visual tokens, with a frozen large language model that reasons jointly over these tokens and tokenized driving instructions to predict future waypoints and a flag indicating whether the current instruction has been completed. Predicted waypoints are converted into low-level steering, throttle, and brake commands through PID controllers. Training proceeds in two stages: a perception pre-training stage for the vision encoder, followed by an instruction-finetuning stage in which only the lightweight bridging modules are trained while both the vision encoder and the language model remain frozen. The framework is trained on a language-guided driving dataset of approximately 64K instruction-following clips collected in the CARLA simulator, and is evaluated on a closed-loop, language-guided benchmark that includes standard navigation, real-time human notices, misleading commands, and long consecutive instructions. Extensive closed-loop experiments demonstrate that the proposed system can follow complex instructions, leverage human notices to avoid collisions, and reject unsafe commands, establishing a practical foundation for language-based end-to-end autonomous driving.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} autonomous driving; end-to-end learning; large language models; closed-loop driving; multi-modal sensor fusion; CARLA simulator.
+
+\newpage
+
+\pagenumbering{arabic}
+
+%==================================================================
+\section{INTRODUCTION}
+%==================================================================
+\label{sec:introduction}
+
+The past few years have brought rapid advances in autonomous driving, and a growing fleet of commercial autonomous vehicles (AVs) now operates on public roads. Even so, today's systems remain fragile in rare, unexpected situations and in demanding urban settings --- busy or intricate intersections, for instance --- where failures can turn into serious accidents. A second shortcoming, no less important, concerns communication: a passenger or a navigation application has no simple way to tell the car, in ordinary language, where it should head or what hazard it should watch for. This thesis confronts both gaps by constructing an end-to-end driving agent that interprets high-level natural-language commands and carries them out within a closed-loop environment.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_1.png}{%
+\includegraphics[width=0.85\textwidth]{Figure_1.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering Figure missing: Figure_1.png}}
+}
+\caption[Overview of the proposed framework]{Overview of the proposed framework, a language-guided, closed-loop, end-to-end driving system. Given natural-language commands together with multi-view multi-modal sensor readings, the model emits control signals in real time to navigate complex scenes.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Background and Motivation}
+
+Broadly, current autonomous driving systems fall into two families. The first is a \textit{modular} design that splits the task into components --- typically perception, prediction, and planning --- linked by predefined interfaces. The second is an \textit{end-to-end} design that maps raw sensor observations straight to control outputs with a single network. Both paradigms are popular and score well on demanding benchmarks, yet they share one weakness: their inputs are locked to fixed formats such as sensor tensors, goal waypoints, and discrete manoeuvre commands. That rigidity constrains how well an agent can absorb multi-modal context or engage with people and its surroundings.
+
+In parallel, large language models (LLMs) have demonstrated an impressive range of capabilities --- language comprehension, knowledge retrieval, and reasoning --- that could greatly enhance the safety, controllability, and explainability of autonomous agents. These properties motivate the central question of this thesis: \textit{can we build a cognitive driving system on top of an LLM that interacts with human passengers or navigation software simply through natural language?}
+
+Giving an autonomous system the capacity to obey natural-language directions unlocks several possibilities. In long-tail, unforeseen events where modern AV systems typically struggle, a language-aware agent can survive by following instructions from passengers or navigation software. Furthermore, an agent can adapt to a passenger's real-time notice (for example, a warning about a small object that perception systems may easily miss) simply through natural language, which previously required large amounts of hand-crafted rules.
+
+\subsection{Problem Statement}
+
+A recurring recipe in earlier studies proceeds in three steps: (1) an LLM rewrites perception outputs and navigation commands as text, (2) a further LLM stage turns that text into a textual driving decision, and (3) the decision is converted into executable controls. Although early findings look promising, such pipelines are hard to optimise end-to-end, scale poorly as data grows, and stay brittle to perception noise: because the language stages never see the raw scene, any detection that is wrong or missing in the first step propagates and compounds through the later ones.
+
+A more fundamental issue is that most LLM-based driving methods are trained and evaluated in an \textit{open-loop} setting, where actions are generated and compared against expert actions but are never executed in the environment. When carrying out a command like ``turn right'', an agent must do more than emit a series of actions --- it must also anticipate how those actions reshape the scene around it. Without closed-loop testing, accumulated error, human--robot interaction, and the temporal coherence of successive actions all go under-examined, which is why such approaches seldom hold up beyond a brief horizon. This thesis therefore targets a \textit{closed-loop}, end-to-end, language-conditioned driving system.
+
+\subsection{Related Work}
+\label{subsec:related}
+
+\subsubsection{End-to-End Autonomous Driving}
+
+End-to-end autonomous driving has advanced considerably of late. Some frameworks bundle the full driving stack together and let the sub-tasks talk through query-unified interfaces~\cite{uniad}; others sharpen an initial coarse prediction by pulling information from safety-critical regions~\cite{thinktwice}, or draw on temporal and scene-wide cues to strengthen perception and cope with occlusion~\cite{reasonnet}. Transformer-based frameworks fuse and process information from multi-modal multi-view sensors for comprehensive scene understanding~\cite{interfuser}, while other approaches integrate trajectory planning and direct control through multi-step prediction~\cite{tcp} or learn viewpoint-invariant representations that provide richer supervision for complex reasoning~\cite{lav}. Beyond imitation learning, reinforcement-learning strategies have also been explored, including latent representations of the environment used as input to a reinforcement-learning agent~\cite{latentdrl,roach}. Nonetheless, these end-to-end methods usually cannot converse with people and reveal little of the reasoning behind their decisions.
+
+\subsubsection{Modular versus End-to-End Approaches}
+
+Modular pipelines decompose driving into perception, prediction, and planning sub-modules with hand-designed interfaces. They are interpretable and easy to debug, but errors propagate across module boundaries and the fixed interfaces limit joint optimization. End-to-end approaches optimize a single model from sensors to control, scaling more naturally with data, but are traditionally harder to interpret. The framework proposed in this thesis is end-to-end in its optimization of perception and planning, yet it recovers a degree of interpretability and controllability through the natural-language interface and the instruction-completion signal.
+
+\subsubsection{Multi-Modal Sensor Fusion for Perception}
+
+Robust perception in driving requires fusing complementary modalities: cameras provide dense semantic and appearance cues, whereas LiDAR provides accurate geometry. Transformer-based fusion of camera and LiDAR into a bird's-eye-view (BEV) representation has become a dominant paradigm~\cite{interfuser,bevformer}, typically using a 2D backbone~\cite{resnet} for images and a point-based or pillar-based backbone~\cite{pointpillars,pointnet} for LiDAR. The vision encoder used in this thesis follows this lineage, fusing multi-view RGB and LiDAR features into BEV, waypoint, and traffic-light tokens.
+
+\subsubsection{Large Language Models and Vision-Language Models}
+
+Large language models~\cite{llama,llama2,vicuna} have shown considerable strength in reasoning and in following instructions. Vision large language models (VLLMs) further introduce vision encoders so that LLMs can interpret images alongside text~\cite{llava,blip2}. These models open the door to interpreting and reasoning about comprehensive driving situations described jointly in vision and language. This thesis adopts a frozen LLM backbone and bridges it to perception with a query-based token-reduction module~\cite{blip2}, comparing several public LLM/VLLM backbones.
+
+\subsubsection{Language-Guided and LLM-Based Driving}
+
+Recent research integrates LLMs into the AV stack for better explainability and human interaction. Some methods transform driving situations into textual descriptions as input to an LLM~\cite{gptdriver,languagempc,llmdriver}; others propose multi-modal LLM frameworks that take a sequence of frames and predict control signals~\cite{drivegpt4}. However, the bulk of this work stays within the open-loop regime and overlooks cumulative error, the temporal consistency of actions, and end-to-end trainability --- exactly the concerns that matter most for placing such models in genuine closed-loop driving. This thesis instead targets language-based driving directly in the closed-loop setting.
+
+\subsubsection{Closed-Loop Simulation and Benchmarks}
+
+Closed-loop evaluation requires a simulator that can render realistic dynamic scenes and react to the agent's actions. CARLA~\cite{carla} is widely adopted for this purpose because it simulates a realistic dynamic world and supports a range of towns, weather conditions, and traffic scenarios. Established CARLA driving benchmarks such as Town05 and Longest6 navigate the agent with discrete high-level driving commands (e.g.\ ``turn left'', ``go straight'') or a sequence of sparse target waypoints, and they score the agent on route completion and infraction along these predefined routes. While effective for measuring driving quality, this fixed-format interface cannot test whether an agent understands free-form human language or reacts to real-time human input. To address this, the experiments in this thesis use the LangAuto (Language-guided Autonomous Driving) benchmark~\cite{carlaleaderboard}, a closed-loop CARLA benchmark in which the agent is driven only by natural-language navigation and notice instructions rather than discrete commands or target waypoints; its tracks, metrics, and statistics are described in Section~\ref{subsec:benchmark}.
+
+\subsection{Contributions}
+
+This thesis makes the following contributions:
+\begin{itemize}
+\item It introduces an end-to-end, closed-loop, language-guided driving framework in which the vehicle engages a dynamic environment through multi-view multi-modal sensing and natural-language commands.
+\item It contributes a corpus of roughly 64K clips; every clip pairs a single navigation command, optionally one or more notice messages, a stream of multi-view multi-modal sensor frames, and the matching control signals, with clip lengths ranging from 2 to 20 seconds.
+\item It adopts a closed-loop, language-guided benchmark for evaluating agents that take language instructions as navigation inputs, including misleading, long, and adversarial driving scenarios.
+\item It reports extensive closed-loop experiments that establish the framework's effectiveness and dissect the role of its individual components.
+\end{itemize}
+
+\newpage
+
+%==================================================================
+\section{OBJECTIVES}
+%==================================================================
+\label{sec:objectives}
+
+The scientific objective of this work is to build and evaluate an autonomous driving agent that is controllable through natural language and runs in a realistic closed-loop simulator. The overall strategy is to reuse a frozen, pre-trained large language model as a planner, bridge it to a multi-modal perception encoder through lightweight trainable modules, and train and test the whole system end-to-end in the CARLA simulator.
+
+In concrete terms, this thesis pursues the following goals:
+\begin{itemize}
+\item To design an end-to-end, closed-loop autonomous driving model that processes multi-view camera and LiDAR data together with natural-language instructions and directly generates vehicle control signals.
+\item To adapt a pre-trained, frozen large language model to the driving task through lightweight bridging modules, preserving its reasoning capability while keeping training tractable.
+\item To construct a language-guided driving dataset in a realistic simulator, covering navigation instructions, real-time notice instructions, misleading instructions, and long consecutive instructions.
+\item To evaluate the resulting agent in a closed-loop benchmark and to analyze the contribution of each component through ablation studies.
+\end{itemize}
+
+\newpage
+
+%==================================================================
+\section{MATERIALS AND METHODS}
+%==================================================================
+\label{sec:methods}
+
+This section first presents the \emph{materials} --- the simulation environment and the language-guided driving dataset --- and then the \emph{methods} --- the model architecture, the training strategy, the evaluation protocol, and the system implementation.
+
+\subsection{Overall Pipeline}
+
+As Figure~\ref{fig:architecture} shows, the framework rests on two principal parts: (1) a \textit{vision encoder} that digests multi-view camera and LiDAR data for scene understanding and emits a compact set of visual tokens; and (2) a \textit{large language model}, paired with a tokenizer, a query-based token reducer, and adapters, which consumes the accumulated visual tokens and the language commands to predict both the control signal and whether the current instruction has been fulfilled. At each time step, the predicted future waypoints are converted into low-level steering, throttle, and brake commands by PID controllers, and the resulting action is executed in the simulator, closing the loop.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_4.png}{%
+\includegraphics[width=0.95\textwidth]{Figure_4.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.95\textwidth}{\centering Figure missing: Figure_4.png}}
+}
+\caption[Structure of the proposed model]{Structure of the proposed model. A frozen vision encoder turns each frame's multi-view RGB and LiDAR into visual tokens; a token-reducer and adapters feed these, interleaved with tokenized navigation and optional notice instructions, into a frozen large language model that predicts the control signal and an instruction-completion flag.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Simulation Environment and Dataset}
+\label{subsec:dataset}
+
+A central contribution of this thesis is a language-guided driving dataset that augments conventional sensor--control recordings with natural-language instructions. Whereas conventional end-to-end driving datasets collect only sensor observations paired with expert waypoints --- navigated by a sparse GPS goal and a discrete command --- the dataset used here additionally annotates each driving segment with free-form navigation and notice instructions. Accordingly, the agent learns to act from three input channels: (1) sensor readings from the multi-view cameras and LiDAR, keeping it aware of and consistent with the present scene; (2) natural-language navigation commands --- such as changing lane or turning --- so that it honours the wishes of a human or a navigation application; and (3) human notice messages, which let it respond to people and adjust to their hints and preferences, for example heeding rare hazards or unusual objects.
+
+\subsubsection{CARLA Simulation Environment}
+\label{subsubsec:carla}
+
+The simulator adopted here is CARLA~\cite{carla} (version 0.9.10.1), selected for its realistic, dynamic, closed-loop world model and its wide use across end-to-end autonomous driving research. The data span 8 publicly available towns covering diverse scenarios --- highways, intersections, roundabouts, single-lane and multi-lane roads. To improve robustness to appearance changes, the recordings cover a range of environmental conditions combining several weather settings (Clear, Cloudy, Wet, MidRain, WetCloudy, HardRain, SoftRain) with three daylight conditions (Night, Noon, Sunset). The broad town and weather coverage used here is intended to support strong generalization across diverse environments. The eight town maps and a sample of the environmental conditions are shown in Appendix~A (Figures~\ref{fig:towns} and~\ref{fig:weather}).
+
+\subsubsection{Sensor and Control Data Collection}
+\label{subsubsec:collection}
+
+In the first stage of data collection, a rule-based expert agent~\cite{interfuser} with access to privileged simulator information is used to create a dataset of approximately 3M driving frames. Each frame stores camera data, LiDAR data, and the expert control action. For diversity, the expert drives 2.5K routes spread over the 8 towns and 21 environmental conditions. The rig comprises four RGB cameras (left, front, right, rear) and a single LiDAR; the two side cameras sit at a $60^{\circ}$ angle, and a centre crop of the front image forms a focus view that reads distant traffic-light state. The LiDAR carries 64 channels and yields on the order of 600K points each second. Example frames with their navigation and notice instructions are shown in Figure~\ref{fig:dataexamples}.
+
+\paragraph{Sensor configuration.} The exact sensor setup used for collection is as follows. RGB images come from one forward-facing camera, two lateral cameras, and one rear camera, each captured at $800 \times 600$ with a $100^{\circ}$ horizontal field of view; the lateral pair is oriented at $60^{\circ}$. For the forward camera, the shorter side of the image is rescaled to 256 and a central $224 \times 224$ region is cropped to act as the primary front view. In addition, a $128 \times 128$ patch is cropped from the center of the front camera to form a focus-view image that captures distant traffic-light status. The LiDAR spins at 10\,Hz, spans an upper/lower field of view of $10^{\circ}/{-}30^{\circ}$, and supplies 64 channels.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_2.png}{%
+\includegraphics[width=0.9\textwidth]{Figure_2.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering Figure missing: Figure_2.png}}
+}
+\caption[Examples of collected data with instructions]{Two samples drawn from the collected data, each shown with its labelled navigation command and, where present, notice message.}
+\label{fig:dataexamples}
+\end{figure}
+
+\subsubsection{Parsing and Language Annotation}
+\label{subsubsec:parsing}
+
+The second stage cuts the recorded stream into clips and tags each with a navigation command plus, where relevant, notice messages. Segmentation groups consecutive frames so that a clip maps to exactly one navigation command: if, say, a left turn begins at frame $T_0$ and ends at frame $T_n$, the span $(T_0, T_n)$ becomes a clip carrying the command ``Hang a left at the next crossroads''. Should an adversarial event arise at time $T_a$, a notice message is attached to that clip, reproducing a situation in which a passenger or an assistance system alerts the driver mid-emergency. In total, the dataset contains approximately 64K parsed clips and 464K instructions, with clip durations spanning 2 to 20 seconds. The distribution of parsed clips by length and instruction type is shown in Figure~\ref{fig:clipdist}.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_3.png}{%
+\includegraphics[width=0.85\textwidth]{Figure_3.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering Figure missing: Figure_3.png}}
+}
+\caption[Distribution of parsed clips]{Breakdown of the parsed clips by clip length and by navigation-command category (Turn, Follow, Others).}
+\label{fig:clipdist}
+\end{figure}
+
+\subsubsection{Instruction Design}
+\label{subsubsec:instrdesign}
+
+The design covers three families of navigation command --- follow, turn, and others --- together with a single notice family, amounting to 56 distinct instructions in total. To enable realistic instruction following, the instructions are designed along three axes:
+\begin{itemize}
+\item \textbf{Diversifying the instructions.} For each instruction type, the ChatGPT API is used to generate eight different phrases that carry the same semantic meaning but vary in wording, providing broader coverage and flexibility in language interpretation. For instance, the command ``Turn right'' surfaces as phrasings like ``After $[x]$ meters, execute a right turn'', ``Right in $[x]$ meters'', or ``Go $[x]$ meters, then just take a right''.
+\item \textbf{Incorporating misleading instructions.} In practice, a navigation application or a passenger can issue a misleading command that breaks traffic rules or endangers safety --- for example, asking the car to ``change to the left lane'' on a road with only one lane. Such cases are synthesised and folded into the dataset to harden the model.
+\item \textbf{Connecting multiple instructions.} A single instruction may chain two or three commands in sequence --- e.g. ``turn right at this intersection, then go straight to the next intersection and turn right again'' --- so as to mirror realistic navigation-driven driving.
+\end{itemize}
+
+Examples of the considered navigation and notice instructions are listed in Table~\ref{tab:instructions}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{2.2cm}p{10.5cm}@{}}
+\toprule
+\textbf{Type} & \textbf{Example instructions} \\ \midrule
+Follow & In $[x]$ meters, proceed to the , prepare for immediate hop off the highway.  \\ \midrule
+Turn & After navigating $[x]$ meters, prepare to make a left turn at the intersection. \\ \midrule
+Others &Drive freely. \\ \midrule
+Notice & Watch for walkers up front. Please be aware of the red traffic signal directly in front of you. \\ \bottomrule
+\end{tabular}
+\caption[Examples of navigation and notice instructions]{Sample navigation commands (follow, turn, others) and notice messages used in this work. $[x]$ stand for a floating-point distance.}
+\label{tab:instructions}
+\end{table}
+
+\subsubsection{Dataset and Benchmark Statistics}
+\label{subsubsec:datastats}
+
+Table~\ref{tab:benchstats} summarizes the basic statistics of the evaluation benchmark across its three route-length tracks (introduced in Section~\ref{subsec:benchmark}). Longer routes contain more navigation and notice instructions on average, which makes them more challenging because the agent must follow a longer sequence of instructions over a sustained horizon.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l ccc@{}}
+\toprule
+\textbf{Statistic} & \textbf{LangAuto} & \textbf{LangAuto-Short} & \textbf{LangAuto-Tiny} \\ \midrule
+Avg. driving distance (m)    & 635.8 & 305.9 & 122.4 \\
+Avg. navigation instructions & 20.3  & 10.8  & 5.1 \\
+Avg. notice instructions     & 5.8   & 3.3   & 1.7 \\ \bottomrule
+\end{tabular}
+\caption[Benchmark track statistics]{Basic statistical information of the evaluation benchmark across its three tracks.}
+\label{tab:benchstats}
+\end{table}
+
+\subsection{Vision Encoder}
+\label{subsec:vision}
+
+Taking the multi-view multi-modal sensor data as input, the vision encoder outputs a small collection of visual tokens; its architecture is detailed in Figure~\ref{fig:visionencoder}. It comprises a sensor-encoding stage that separately encodes the image and LiDAR streams, followed by a BEV decoder that merges the image and point-cloud features into visual tokens.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_5.png}{%
+\includegraphics[width=0.95\textwidth]{Figure_5.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.95\textwidth}{\centering Figure missing: Figure_5.png}}
+}
+\caption[Detailed structure of the vision encoder]{Detailed structure of the vision encoder. During pre-training, the prediction headers carry out object detection, traffic-light status classification, and future-waypoint prediction. At finetuning and inference time the headers are removed and the encoder is frozen, producing visual tokens for the language model.}
+\label{fig:visionencoder}
+\end{figure}
+
+\subsubsection{Sensor Encoding}
+
+Every input image is first passed through a 2D backbone (ResNet~\cite{resnet}) to obtain a feature map, which is then flattened into a one-dimensional token sequence. To gather global context across the viewpoints, the tokens from the different cameras are combined by a standard $K_{enc}$-layer transformer encoder whose layers each pair multi-head self-attention with MLP blocks and layer normalization~\cite{layernorm}. The LiDAR branch relies on a PointPillars~\cite{pointpillars} 3D backbone that turns the raw point cloud into ego-centred features, with every pillar covering a $0.25\,\mathrm{m} \times 0.25\,\mathrm{m}$ cell; a PointNet~\cite{pointnet} then aggregates and downsamples the map to $C \times H \times W$, which afterwards acts as the BEV queries.
+
+\subsubsection{BEV Decoder and Visual Tokens}
+
+These encoded features enter the BEV decoder --- a standard $K_{dec}$-layer transformer --- which produces the visual tokens. The BEV point-cloud features serve as $H \times W$ queries that attend over the multi-view image features to yield the BEV tokens. Alongside them, $N$ learnable queries and a single learnable query are supplied to the decoder to produce $N$ waypoint tokens and one traffic-light token. The three token families that result --- BEV, waypoint, and traffic-light --- encode a rich description of the scene and are then handed to the language model.
+
+\subsubsection{Pre-training with Prediction Headers}
+
+To make the visual tokens informative, the vision encoder is pre-trained on three perception tasks before being frozen. For \textit{object detection}, the BEV tokens are routed through a single-stage CenterPoint~\cite{centerpoint} head that regresses the bounding boxes and velocities of objects within an $H\,\mathrm{m} \times W\,\mathrm{m}$ region. For \textit{future waypoint prediction}, the $N$ waypoint tokens, together with the navigation target point, are passed into a GRU network~\cite{gru} to sequentially predict $N$ future waypoints. For \textit{traffic-light status classification}, a two-layer MLP is applied on top of the traffic-light token. Three corresponding loss terms are used: a detection loss~\cite{interfuser}, an $\ell_1$ waypoint loss, and a cross-entropy traffic-light state loss. These headers exist purely for pre-training and are stripped away before the language model is trained or run.
+
+\subsection{Language Model for Instruction-Following Driving}
+\label{subsec:llm}
+
+Within the framework the LLM plays the role of the ``brain'' for the entire driving loop: at each frame it reads the visual tokens from the frozen vision encoder, interprets the natural-language commands, produces the required control signal, and decides whether the active instruction is finished. {However, this ``brain'' is entirely dependent on the quality of the ``eyes'' providing the input; if the visual tokens do not accurately represent the scene's geometry, semantics, and hazards, the LLM's advanced reasoning capabilities cannot compensate for the lack of fundamental perception.} The backbone is a pre-trained LLM~\cite{llama} kept frozen so as to preserve its reasoning ability. Three helper modules connect it to the instructions, the visual evidence, and the action outputs: (1) a tokenizer, (2) a query-based token reducer, and (3) a pair of adapters.
+
+\subsubsection{Instruction and Visual Tokenization}
+
+Given the navigation and optional notice instruction, the LLM tokenizer~\cite{llama} converts the instruction into textual tokens. Since a single instruction may take anywhere from seconds to minutes to carry out, each frame draws on the recent sensor history (bounded by a maximum $T_{max}$) to curb cumulative error and steady temporal consistency. The difficulty is that the visual-token count --- often several hundred per frame --- quickly becomes unmanageable for the LLM. To overcome this, a query-based token reducer~\cite{blip2} is applied: for each frame, $M$ learnable queries attend to the visual tokens through cross-attention layers, reducing each frame's visual token count to $M$. A two-layer MLP adapter then re-projects the reduced tokens to the dimensionality of the language tokens, so that they can be handed to the LLM.
+
+\subsubsection{Action Prediction}
+
+Once it has ingested the interleaved instruction and visual tokens, the LLM emits the action tokens. One two-layer MLP adapter predicts the upcoming waypoints, while a second predicts a flag for whether the current instruction is done. To strengthen supervision, this prediction is made for every frame in the history during training, whereas only the most recent frame's prediction is acted upon at inference time. The final controls --- brake, throttle, and steering --- are then obtained with PID controllers~\cite{lbc}, which handle lateral and longitudinal tracking of the heading and speed implied by the predicted waypoints.
+
+\subsubsection{Waypoint-to-Control via PID}
+
+Two PID controllers convert the predicted waypoints into low-level commands. A desired speed is derived from the spacing of the first two predicted waypoints, an aim point is taken as their midpoint, and the steering angle is obtained from the orientation of that aim point. A longitudinal controller tracks the desired speed to produce throttle, while a lateral controller tracks the aim direction to produce steering; a brake is triggered when the desired speed falls below a threshold or the current speed substantially exceeds the desired speed. This control stack follows the established waypoint-tracking design from the closed-loop driving literature~\cite{lbc,interfuser}.
+
+\subsection{Training}
+\label{subsec:training}
+
+Training consists of two stages.
+
+\paragraph{Vision Encoder Pre-training Stage.}
+Fed one frame's sensor data at a time, the vision encoder is trained on the perception tasks of Section~\ref{subsec:vision} over the larger raw set of roughly 3M frames (gathered before instruction parsing discards some of them). Only the vision encoder is trained in this stage, learning to produce visual tokens that encode detection, traffic-light, and waypoint information.
+
+\paragraph{Instruction-Finetuning Stage.}
+The entire system is then trained for end-to-end instruction-following driving. At this point only the query-based token reducer and the adapters receive gradients, while the vision encoder and the LLM are both held frozen. A sequence of frames is used as input, and a fixed sequence length $T_{max}$ is set for building mini-batches. To enable the model to reject misleading instructions, the corresponding data is labeled as ``completed'' shortly after the misleading instruction is given (about one second), so the agent learns to stop following an unsafe command and wait for the next correct instruction. Because adjacent frames are highly similar at the high collection frequency (about 10\,Hz), training frames are sampled at a fixed interval, and a temporal augmentation that randomly shifts frames forward or backward (by less than the fixed interval) is applied to encourage efficient and robust training.
+
+\subsection{Evaluation Metrics}
+\label{subsec:metrics}
+
+Three metrics from the CARLA Leaderboard~\cite{carlaleaderboard} are used.
+
+\paragraph{Route Completion (RC).} The fraction of the prescribed route, as a percentage, that the agent manages to cover --- a measure of driving progress along that route.
+
+\paragraph{Infraction Score (IS).} A multiplicative penalty that starts at $1.0$ and is decayed by a discount factor each time an infraction (collision or traffic-rule violation) occurs, measuring driving safety.
+
+\paragraph{Driving Score (DS).} The product of route completion and infraction score, capturing progress and safety at once. Driving score is commonly treated as the headline ranking metric:
+\begin{equation}
+\text{DS} = \text{RC} \times \text{IS}.
+\end{equation}
+
+\subsection{Evaluation Benchmark}
+\label{subsec:benchmark}
+
+Evaluation uses a language-guided, closed-loop benchmark (referred to here as LangAuto) that, unlike previous CARLA benchmarks based on discrete commands or target waypoints, provides the agent only with a natural-language navigation instruction and optional notice instructions. The benchmark covers 8 publicly available CARLA towns including various scenarios (highways, intersections, roundabouts) and 16 kinds of environmental conditions combining 7 weather settings (Clear, Cloudy, Wet, MidRain, WetCloudy, HardRain, SoftRain) with 3 daylight conditions (Night, Noon, Sunset); these towns and conditions are illustrated in Appendix~A. It comprises three tracks:
+\begin{itemize}
+\item \textbf{LangAuto track:} navigation commands are issued and refreshed according to where the agent currently is. It is divided into three sub-tracks by route length: \textit{LangAuto} (routes longer than 500\,m), \textit{LangAuto-Short} (150--500\,m), and \textit{LangAuto-Tiny} (shorter than 150\,m). Misleading instructions are given intermittently (about 5\% of the time, lasting 1--2 seconds), and the agent is expected to reject them and execute safe actions until the next correct instruction is spawned.
+\item \textbf{LangAuto-Notice track:} layers notice messages onto the LangAuto track, emulating real situations in which passengers or assistance systems supply live warnings during rare, complex, or adversarial events.
+\item \textbf{LangAuto-Sequential track:} merges 10\% of consecutive 2--3 instructions into a single long instruction, mimicking realistic multi-sentence navigation; the agent must additionally track which instruction has been completed and which has not.
+\end{itemize}
+
+\subsection{System Implementation}
+\label{subsec:implementation}
+
+\subsubsection{Architecture Overview}
+
+The implemented system is organized around the two-component design described above: a frozen vision encoder that acts as a visual tokenizer, and a frozen LLM with trainable bridging modules that acts as the planner. At runtime, the closed loop proceeds as follows. The simulator delivers multi-view RGB and LiDAR for the current frame; the vision encoder produces visual tokens; the token reducer and adapters interleave these with the tokenized navigation and notice instructions; the LLM predicts future waypoints and an instruction-completion flag; and the PID controllers convert the waypoints into steering, throttle, and brake, which are sent back to the simulator. A short buffer of historic frames is maintained so that the planner reasons over temporal context rather than a single instant.
+
+\subsubsection{Codebase Structure}
+
+The codebase separates the simulation scaffolding from the learning components. The simulation harness --- the CARLA Leaderboard evaluator and the ScenarioRunner scenario engine --- is reused largely unchanged, providing the standard sensor interface, route definitions, and infraction accounting used to compute the evaluation metrics of Section~\ref{subsec:metrics}. The learning components are organized into a vision-encoder module (the multi-modal fusion network and its perception pre-training heads), a language-model stack (the frozen LLM, tokenizer, query-based token reducer, and adapters), the agent glue that connects model predictions to the simulator's control interface, and a data-collection module that drives the rule-based expert to generate the training clips described earlier in this section.
+
+\subsubsection{Control Stack}
+
+The waypoint-tracking control stack --- the two PID controllers and the waypoint-to-control routine --- follows the established design from the closed-loop CARLA driving literature~\cite{lbc,interfuser}. In this project the proven \textit{sensors~$\rightarrow$~waypoints~$\rightarrow$~PID} spine is retained as a stable foundation, and the language-reasoning layer (token reducer plus frozen LLM) is inserted in place of a single goal-conditioned GRU prediction head. This separation of concerns keeps the low-level controller simple and debuggable, while concentrating the project's novelty in the language-conditioned planner.
+
+\subsubsection{Hardware Constraints and Practical Considerations}
+
+The full framework places the dominant compute and memory burden on the 7B-parameter language model. On commodity hardware with limited GPU memory, the frozen vision encoder and the perception pipeline can be executed independently to verify end-to-end perception on live simulator frames, whereas running the complete model with the 7B LLM requires substantially more memory than is available on a small GPU. Practically, this motivates the frozen-backbone design (no LLM gradients are stored during finetuning, since only the lightweight bridging modules are trained) and suggests that deployment on constrained hardware would benefit from quantization or a smaller language backbone. These constraints are a key consideration when moving from simulation experiments toward an embedded, real-vehicle setting.
+
+\subsubsection{Failure Handling}
+
+Two mechanisms improve robustness to abnormal inputs. The instruction-completion flag lets the agent recognize when a command has been satisfied (or when a misleading command should be abandoned), after which it reverts to safe default behavior until a valid instruction arrives. The notice channel allows a passenger or assistance system to inject a real-time warning at the exact frame an adversarial event occurs, which the model can act on immediately. Together, these mechanisms let the system degrade gracefully when instructions are unsafe, contradictory, or absent.
+
+\newpage
+
+%==================================================================
+\section{RESULTS AND DISCUSSION}
+%==================================================================
+\label{sec:results}
+
+\subsection{Experiment Setup}
+
+All experiments run on the open-source CARLA simulator, version 0.9.10.1~\cite{carla}. The vision encoder's 2D branch uses an ImageNet-pretrained ResNet-50~\cite{resnet}, whereas its 3D branch, PointPillars~\cite{pointpillars}, is learned from scratch. The hyper-parameters $C, H, W, N$ take the values $256, 50, 50, 5$. For the query-based token reducer, $M = 4$ tokens per frame are found to give a good trade-off between performance and cost. In the instruction-finetuning stage, frames are drawn at a constant stride of 2. To keep the model from over-fitting to notice-following and becoming overly cautious, 75\% of clips have their notices dropped at random during training, and each surviving clip retains at most a single notice. The sensor setup uses one front, two side, and one rear camera at $800 \times 600$ resolution with a $100^{\circ}$ horizontal field of view, plus a 64-channel LiDAR at 10\,Hz.
+
+\subsection{Comparison of Language Model Backbones}
+
+Table~\ref{tab:backbones} reports the closed-loop performance of six 7B-parameter LLM/VLLM backbones across the three LangAuto sub-tracks. Pre-trained language models (LLaMA~\cite{llama}, LLaMA2~\cite{llama2}) and models additionally finetuned on human conversation data (Vicuna~\cite{vicuna}) substantially outperform a randomly initialized backbone, confirming that the linguistic prior is essential rather than incidental. The multi-modal VLLM backbone (LLaVA-v1.5~\cite{llava}) achieves the best driving score across all three sub-tracks, indicating that pre-trained multi-modal LLMs are particularly well suited to instruction-following driving. Given the same training budget, the randomly initialised 7B model fails to drive competently, underscoring that a pre-trained LLM must be fine-tuned rather than learned from scratch.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}l ccc ccc ccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{LangAuto}} & \multicolumn{3}{c}{\textbf{LangAuto-Short}} & \multicolumn{3}{c}{\textbf{LangAuto-Tiny}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Backbone} & DS & RC & IS & DS & RC & IS & DS & RC & IS \\ \midrule
+Random Init.  & 10.7 & 16.2 & 0.63 & 14.2 & 20.1 & 0.72 & 20.1 & 24.7 & 0.75 \\
+LLaMA         & 31.3 & 37.1 & 0.82 & 42.8 & 49.1 & 0.87 & 52.2 & 57.8 & 0.91 \\
+LLaMA2        & 32.8 & 40.1 & 0.81 & 44.8 & 53.5 & 0.84 & 56.1 & 64.2 & 0.87 \\
+Vicuna        & 33.5 & 39.3 & 0.83 & 45.3 & 54.3 & 0.83 & 55.5 & 63.1 & 0.88 \\
+Vicuna-v1.5   & 34.0 & 39.0 & 0.85 & 47.0 & 56.5 & 0.83 & 59.0 & 69.9 & 0.84 \\
+LLaVA-v1.5    & \textbf{36.2} & \textbf{46.5} & 0.81 & \textbf{50.6} & \textbf{60.0} & 0.84 & \textbf{66.5} & \textbf{77.9} & 0.85 \\ \bottomrule
+\end{tabular}
+\caption[Closed-loop performance of six LLM backbones]{Closed-loop performance of six LLM backbones on the LangAuto benchmark (mean $\pm$ std over 3 runs). DS, RC, and IS denote the Driving Score, Route Completion, and Infraction Score respectively; larger values are better.}
+\label{tab:backbones}
+\end{table}
+
+\subsection{Notice Handling}
+
+On the LangAuto-Notice track the agent is handed notice messages whenever adversarial events arise. Table~\ref{tab:notice} shows that it puts this real-time information to good use, markedly cutting both collisions and traffic-rule violations. For both backbones, the infraction score improves and the per-kilometer collision and red-light-violation rates drop when notices are available, confirming that the model uses human notices to drive more safely. A qualitative example is shown in Figure~\ref{fig:qualitative}: the model predicts different future waypoints in response to different navigation instructions, and appropriately rejects a misleading instruction by generating a slower, safe path that is compliant with the scenario.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}l l ccccccc@{}}
+\toprule
+\textbf{Backbone} & \textbf{Track} & \textbf{IS}$\uparrow$ & \textbf{Veh.}$\downarrow$ & \textbf{Ped.}$\downarrow$ & \textbf{Layout}$\downarrow$ & \textbf{RedLight}$\downarrow$ & \textbf{Offroad}$\downarrow$ & \textbf{Blocked}$\downarrow$ \\ \midrule
+\multirow{2}{*}{LLaVA-v1.5} & LangAuto        & 0.81 & 0.33 & 0.03 & 0.50 & 0.92 & 0.36 & 0.22 \\
+                            & LangAuto-Notice & 0.87 & 0.17 & 0.02 & 0.31 & 0.50 & 0.17 & 0.27 \\ \midrule
+\multirow{2}{*}{Vicuna-v1.5} & LangAuto        & 0.85 & 0.30 & 0.03 & 0.43 & 1.18 & 0.24 & 0.19 \\
+                             & LangAuto-Notice & 0.91 & 0.15 & 0.01 & 0.28 & 0.56 & 0.26 & 0.19 \\ \bottomrule
+\end{tabular}
+\caption[Performance on LangAuto and LangAuto-Notice]{Performance on the LangAuto and LangAuto-Notice tracks. Except for the infraction score, the metrics are normalized by the driven distance (per km); lower is better for the collision and violation columns.}
+\label{tab:notice}
+\end{table}
+
+{As observed in Table}~\ref{tab:notice}{, incorporating notice instructions into the system significantly improves the overall Infraction Score (IS) and reduces most collision and traffic violation metrics. This indicates that the agent effectively leverages real-time human warnings to anticipate and avoid hazards}{. However, a specific anomaly is observed for the LLaVA-v1.5 backbone, where the {``Blocked''} metric becomes more inefficient, increasing from 0.22 to 0.27. This performance drop occurs because the model can sometimes overfit to notice-following, generating over-conservative behaviors}{---such as braking unnecessarily or hesitating for too long after a warning---which inadvertently leads to the vehicle stalling and blocking traffic.}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_6.png}{%
+\includegraphics[width=0.85\textwidth]{Figure_6.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering Figure missing: Figure_6.png}}
+}
+\caption[Waypoint prediction under varied instructions]{An illustration of the model's future-waypoint predictions under identical sensor input but different navigation commands. The third command is misleading --- a right turn on a left-only lane --- and the model declines it, instead producing a slower, safer, rule-abiding path.}
+\label{fig:qualitative}
+\end{figure}
+
+\subsection{Sequential Instructions}
+
+Table~\ref{tab:sequential} reports the effect of the LangAuto-Sequential track, where consecutive instructions are merged into a single long and complex instruction. This regime further demands that the agent keep temporal track of which sub-instruction is already done and which is still pending. Both backbones show only a moderate drop in driving score and route completion relative to the standard LangAuto track, indicating that the instruction-completion mechanism allows the agent to follow multi-sentence instructions reasonably well.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l l ccc@{}}
+\toprule
+\textbf{Backbone} & \textbf{Track} & \textbf{DS}$\uparrow$ & \textbf{RC}$\uparrow$ & \textbf{IS}$\uparrow$ \\ \midrule
+\multirow{2}{*}{LLaVA-v1.5}  & LangAuto            & 36.2 & 46.5 & 0.81 \\
+                             & LangAuto-Sequential & 34.0 & 43.7 & 0.81 \\ \midrule
+\multirow{2}{*}{Vicuna-v1.5} & LangAuto            & 34.0 & 39.0 & 0.85 \\
+                             & LangAuto-Sequential & 31.9 & 37.1 & 0.84 \\ \bottomrule
+\end{tabular}
+\caption[Performance on LangAuto and LangAuto-Sequential]{Performance on the LangAuto and LangAuto-Sequential tracks.}
+\label{tab:sequential}
+\end{table}
+
+\subsection{Ablation Studies}
+
+Table~\ref{tab:ablation} reports ablations on the LLaVA-v1.5 baseline. First, replacing the query-based token reducer with a direct downsampling of the BEV features to $4 \times 4$ (``w/o Q-Former'') drops the average driving score from 36.2 to 31.7, showing that the learned token reduction preserves more useful information than naive pooling. Second, withholding the BEV tokens from the LLM input (``w/o BEV tokens'') lowers the infraction score from 0.81 to 0.72, since those tokens are key to spotting nearby obstacles and reasoning about road layout. Third, removing the vision-encoder pre-training stage and training the encoder from scratch during finetuning (``w/o visual pre-training'') collapses the driving score to 16.9, demonstrating that perception pre-training is the single most important ingredient of the framework. c{This drastic drop occurs because the vision encoder fails to learn basic scene understanding---such as identifying vehicles and traffic lights---without the dedicated perception pre-training stage. Although the LLM acts as the ``brain'' of the system, it is rendered effectively blind if the visual tokens it receives are uninformative. Consequently, the LLM cannot make safe or accurate driving decisions regardless of its reasoning capacity, highlighting that robust low-level perception is an absolute prerequisite for high-level language-conditioned planning.}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l ccc@{}}
+\toprule
+\textbf{Module design} & \textbf{DS}$\uparrow$ & \textbf{RC}$\uparrow$ & \textbf{IS}$\uparrow$ \\ \midrule
+Baseline (LLaVA-v1.5)   & 36.2 & 46.5 & 0.81 \\
+\quad w/o token reducer & 31.7 & 41.2 & 0.79 \\
+\quad w/o BEV tokens    & 33.9 & 45.9 & 0.72 \\
+\quad w/o visual pre-training & 16.9 & 24.1 & 0.70 \\ \bottomrule
+\end{tabular}
+\caption[Ablation study on the module design]{Ablation study on the module design (LangAuto track, LLaVA-v1.5 baseline).}
+\label{tab:ablation}
+\end{table}
+
+
+Beyond the module design, two further ablations examine training choices that depend on the dataset; both are conducted on the LangAuto-Short benchmark with the LLaVA-v1.5 backbone. The \textit{sample rate} sets the fixed stride at which frames are taken from each clip. As Table~\ref{tab:samplerate} indicates, a rate of 1 shrinks the temporal window so far that temporal augmentation is impossible, which hurts performance, whereas a rate of 4 spaces consecutive frames too widely and produces a weak driving score. A sample rate of 2 achieves the best trade-off. Regarding the \textit{notice usage rate} (Table~\ref{tab:noticeusage}), removing all notice data (0\%) gives a worse driving score and infraction score, suggesting that incorporating notice instructions during training improves the agent's ability to attend to and understand adverse events; however, retaining all notice data (100\%) does not enhance performance, and keeping 25\% of the notices achieves the best trade-off.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l ccc@{}}
+\toprule
+\textbf{Sample rate} & \textbf{DS}$\uparrow$ & \textbf{RC}$\uparrow$ & \textbf{IS}$\uparrow$ \\ \midrule
+1 & 49.5 & 58.5 & 0.83 \\
+2 & \textbf{50.6} & \textbf{60.0} & \textbf{0.84} \\
+4 & 46.0 & 59.5 & 0.79 \\ \bottomrule
+\end{tabular}
+\caption[Ablation on the sample rate]{Ablation study on the choice of sample rate (LangAuto-Short, LLaVA-v1.5). DS: Driving Score, RC: Route Completion, IS: Infraction Score.}
+\label{tab:samplerate}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l ccc@{}}
+\toprule
+\textbf{Notice data \%} & \textbf{DS}$\uparrow$ & \textbf{RC}$\uparrow$ & \textbf{IS}$\uparrow$ \\ \midrule
+0   & 45.2 & \textbf{67.1} & 0.68 \\
+25  & \textbf{50.6} & 60.0 & \textbf{0.84} \\
+100 & 49.1 & 58.2 & 0.83 \\ \bottomrule
+\end{tabular}
+\caption[Ablation on the notice usage rate]{Ablation study on the usage rate of notice instructions (LangAuto-Short, LLaVA-v1.5). DS: Driving Score, RC: Route Completion, IS: Infraction Score.}
+\label{tab:noticeusage}
+\end{table}
+
+\subsection{Discussion}
+
+Taken together, the results support three conclusions. First, the linguistic and multi-modal priors of a pre-trained, frozen LLM are essential: a randomly initialized backbone of the same size cannot drive competently with the same data, while a pre-trained VLLM backbone performs best. Second, the design choices that bridge perception and language --- the learned token reducer and the explicit BEV tokens --- each contribute measurably to closed-loop safety and progress. Third, and most importantly, perception pre-training of the vision encoder dominates final performance, confirming that strong scene understanding is a prerequisite for language-conditioned planning. The notice and sequential experiments further show that the natural-language interface is not merely cosmetic: real-time human notices reduce collisions, and the instruction-completion mechanism enables the agent to handle long, multi-step commands.
+
+\newpage
+
+%==================================================================
+\section{CONCLUSION \& PERSPECTIVE}
+%==================================================================
+\label{sec:conclusion}
+
+This thesis presented an end-to-end, closed-loop, language-guided autonomous driving framework that follows free-form natural-language instructions in a realistic simulator. The system integrates a multi-modal vision encoder, which fuses multi-view camera and LiDAR data into compact visual tokens, with a frozen large language model that reasons jointly over these tokens and tokenized instructions to predict future waypoints and an instruction-completion flag; PID controllers then convert the waypoints into low-level control. A two-stage training strategy --- perception pre-training of the vision encoder followed by instruction-finetuning of only the lightweight bridging modules --- keeps training tractable while preserving the reasoning ability of the pre-trained language model.
+
+Extensive closed-loop experiments on a language-guided benchmark demonstrated that the framework follows complex navigation instructions, leverages real-time human notices to significantly reduce collisions and traffic-rule violations, handles long consecutive instructions through its instruction-completion mechanism, and rejects misleading commands. Ablation studies identified perception pre-training as the most critical ingredient, with the learned token reducer and explicit BEV tokens each contributing to closed-loop safety and progress, and showed that a pre-trained multi-modal language backbone is essential for competent driving.
+
+Several directions remain for future work. First, the dominant memory cost of the 7B language model motivates exploring smaller or quantized backbones and distillation, to enable deployment on embedded automotive hardware. Second, the framework could be extended with richer interaction, such as the agent explaining its decisions back to the passenger in natural language. Third, bridging the simulation-to-reality gap --- by validating the perception and control stack on real sensor data --- is a necessary step toward on-road deployment. The work reported here lays a promising groundwork for such advances in language-based, closed-loop, end-to-end autonomous driving.
+
+\newpage
+
+%------------------------------------------------------------------
+% REFERENCES
+%------------------------------------------------------------------
+\phantomsection
+\addcontentsline{toc}{section}{REFERENCES}
+\begin{thebibliography}{99}
+
+\bibitem{carla}
+Dosovitskiy, A., Ros, G., Codevilla, F., L\'opez, A., \& Koltun, V. (2017). CARLA: An open urban driving simulator. In \textit{Conference on Robot Learning (CoRL)}, 1--16.
+
+\bibitem{uniad}
+Hu, Y., Yang, J., Chen, L., et al. (2023). Planning-oriented autonomous driving. In \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 17853--17862.
+
+\bibitem{thinktwice}
+Jia, X., Wu, P., Chen, L., et al. (2023). Think twice before driving: Towards scalable decoders for end-to-end autonomous driving. In \textit{CVPR}, 21983--21994.
+
+\bibitem{reasonnet}
+Shao, H., Wang, L., Chen, R., Li, H., \& Liu, Y. (2023). ReasonNet: End-to-end driving with temporal and global reasoning. In \textit{CVPR}, 13723--13733.
+
+\bibitem{interfuser}
+Shao, H., Wang, L., Chen, R., Waslander, S. L., Li, H., \& Liu, Y. (2023). Safety-enhanced autonomous driving using interpretable sensor fusion transformer. In \textit{Conference on Robot Learning (CoRL)}, 726--737.
+
+\bibitem{tcp}
+Wu, P., Jia, X., Chen, L., Yan, J., Li, H., \& Qiao, Y. (2022). Trajectory-guided control prediction for end-to-end autonomous driving: A simple yet strong baseline. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 35, 6119--6132.
+
+\bibitem{lav}
+Chen, D., \& Kr\"ahenb\"uhl, P. (2022). Learning from all vehicles. In \textit{CVPR}, 17222--17231.
+
+\bibitem{latentdrl}
+Toromanoff, M., Wirbel, E., \& Moutarde, F. (2020). End-to-end model-free reinforcement learning for urban driving using implicit affordances. In \textit{CVPR}, 7153--7162.
+
+\bibitem{roach}
+Zhang, Z., Liu, A., Reid, I., Hartley, R., Zhuang, B., \& Tang, H. (2021). End-to-end urban driving by imitating a reinforcement learning coach. In \textit{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, 15222--15232.
+
+\bibitem{bevformer}
+Li, Z., Wang, W., Li, H., Xie, E., Sima, C., Lu, T., Qiao, Y., \& Dai, J. (2022). BEVFormer: Learning bird's-eye-view representation from multi-camera images via spatiotemporal transformers. In \textit{European Conference on Computer Vision (ECCV)}, 1--18.
+
+\bibitem{resnet}
+He, K., Zhang, X., Ren, S., \& Sun, J. (2016). Deep residual learning for image recognition. In \textit{CVPR}, 770--778.
+
+\bibitem{pointpillars}
+Lang, A. H., Vora, S., Caesar, H., Zhou, L., Yang, J., \& Beijbom, O. (2019). PointPillars: Fast encoders for object detection from point clouds. In \textit{CVPR}, 12697--12705.
+
+\bibitem{pointnet}
+Qi, C. R., Su, H., Mo, K., \& Guibas, L. J. (2017). PointNet: Deep learning on point sets for 3D classification and segmentation. In \textit{CVPR}, 652--660.
+
+\bibitem{layernorm}
+Ba, J. L., Kiros, J. R., \& Hinton, G. E. (2016). Layer normalization. \textit{arXiv preprint arXiv:1607.06450}.
+
+\bibitem{centerpoint}
+Yin, T., Zhou, X., \& Kr\"ahenb\"uhl, P. (2021). Center-based 3D object detection and tracking. In \textit{CVPR}, 11784--11793.
+
+\bibitem{gru}
+Cho, K., van Merri\"enboer, B., Gulcehre, C., et al. (2014). Learning phrase representations using RNN encoder-decoder for statistical machine translation. \textit{arXiv preprint arXiv:1406.1078}.
+
+\bibitem{lbc}
+Chen, D., Zhou, B., Koltun, V., \& Kr\"ahenb\"uhl, P. (2020). Learning by cheating. In \textit{Conference on Robot Learning (CoRL)}, 66--75.
+
+\bibitem{llama}
+Touvron, H., Lavril, T., Izacard, G., et al. (2023). LLaMA: Open and efficient foundation language models. \textit{arXiv preprint arXiv:2302.13971}.
+
+\bibitem{llama2}
+Touvron, H., Martin, L., Stone, K., et al. (2023). Llama 2: Open foundation and fine-tuned chat models. \textit{arXiv preprint arXiv:2307.09288}.
+
+\bibitem{vicuna}
+Zheng, L., Chiang, W.-L., Sheng, Y., et al. (2023). Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. \textit{arXiv preprint arXiv:2306.05685}.
+
+\bibitem{llava}
+Liu, H., Li, C., Wu, Q., \& Lee, Y. J. (2023). Visual instruction tuning. \textit{Advances in Neural Information Processing Systems (NeurIPS)}.
+
+\bibitem{blip2}
+Li, J., Li, D., Savarese, S., \& Hoi, S. (2023). BLIP-2: Bootstrapping language-image pre-training with frozen image encoders and large language models. \textit{arXiv preprint arXiv:2301.12597}.
+
+\bibitem{gptdriver}
+Mao, J., Qian, Y., Zhao, H., \& Wang, Y. (2023). GPT-Driver: Learning to drive with GPT. \textit{arXiv preprint arXiv:2310.01415}.
+
+\bibitem{languagempc}
+Sha, H., Mu, Y., Jiang, Y., et al. (2023). LanguageMPC: Large language models as decision makers for autonomous driving. \textit{arXiv preprint arXiv:2310.03026}.
+
+\bibitem{llmdriver}
+Chen, L., Sinavski, O., H\"unermann, J., et al. (2023). Driving with LLMs: Fusing object-level vector modality for explainable autonomous driving. \textit{arXiv preprint arXiv:2310.01957}.
+
+\bibitem{drivegpt4}
+Xu, Z., Zhang, Y., Xie, E., et al. (2023). DriveGPT4: Interpretable end-to-end autonomous driving via large language model. \textit{arXiv preprint arXiv:2310.01412}.
+
+\bibitem{carlaleaderboard}
+CARLA Team. (2020). CARLA Autonomous Driving Leaderboard. \url{https://leaderboard.carla.org/}.
+
+\end{thebibliography}
+
+\newpage
+
+%==================================================================
+% APPENDICES
+%==================================================================
+\phantomsection
+\section*{APPENDICES}
+\addcontentsline{toc}{section}{APPENDICES}
+
+\subsection*{Appendix A: CARLA Towns and Environmental Conditions}
+\addcontentsline{toc}{subsection}{Appendix A: CARLA Towns and Environmental Conditions}
+\label{app:towns}
+
+The dataset and the benchmark span eight publicly available CARLA towns, visualized in Figure~\ref{fig:towns}. The towns cover a wide range of road structures:
+\begin{itemize}
+\item \textbf{Town01} --- a small town with a river and several bridges, mostly T-junctions.
+\item \textbf{Town02} --- a small town with a mixture of residential and commercial buildings.
+\item \textbf{Town03} --- a larger, more complex urban map with a roundabout, an underpass/tunnel, and varied intersections.
+\item \textbf{Town04} --- a small town nested among mountains, featuring a figure-eight highway loop.
+\item \textbf{Town05} --- a squared-grid town with cross junctions and a multi-lane highway.
+\item \textbf{Town06} --- long highways with many entrances and exits, including Michigan-left style junctions.
+\item \textbf{Town07} --- a rural environment with narrow roads, barns, and few traffic lights.
+\item \textbf{Town10} --- a downtown urban environment with avenues, skyscrapers, and busy intersections.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_8.png}{%
+\includegraphics[width=0.6\textwidth]{Figure_8.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.6\textwidth}{\centering Figure missing: Figure_8.png}}
+}
+\caption[The eight town maps]{Visualization of the eight town maps used for data collection and evaluation.}
+\label{fig:towns}
+\end{figure}
+
+The recordings cover 16 environmental conditions combining seven weather settings (Clear, Cloudy, Wet, MidRain, WetCloudy, HardRain, SoftRain) with three daylight conditions (Night, Noon, Sunset). A sample of these conditions is shown in Figure~\ref{fig:weather}.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{Figure_7.png}{%
+\includegraphics[width=0.7\textwidth]{Figure_7.png}
+}{%
+\fbox{\parbox[c][4cm][c]{0.7\textwidth}{\centering Figure missing: Figure_7.png}}
+}
+\caption[Weather and daylight conditions]{Visualization of some weather and daylight conditions used in the dataset.}
+\label{fig:weather}
+\end{figure}
+
+\end{document}

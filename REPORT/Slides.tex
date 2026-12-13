@@ -1,0 +1,390 @@
+\documentclass[aspectratio=43,9pt,t]{beamer}
+
+% ---------- Base ----------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercovered{transparent}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+
+% ---------- USTH colours ----------
+\definecolor{usthblue}{RGB}{29,54,133}
+\definecolor{usthred}{RGB}{206,33,40}
+\definecolor{usthgray}{RGB}{236,236,239}
+\definecolor{bodygray}{RGB}{35,35,35}
+
+% ---------- Colours / fonts ----------
+\setbeamercolor{structure}{fg=usthblue}
+\setbeamercolor{frametitle}{fg=usthblue}
+\setbeamercolor{normal text}{fg=bodygray}
+\setbeamercolor{itemize item}{fg=usthblue}
+\setbeamercolor{itemize subitem}{fg=usthblue}
+\setbeamercolor{itemize subsubitem}{fg=usthblue}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{title}{series=\bfseries}
+
+% square bullets (USTH style)
+\setbeamertemplate{itemize item}{\footnotesize\raisebox{0.15ex}{$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\scriptsize\raisebox{0.15ex}{$\blacksquare$}}
+\setbeamertemplate{itemize subsubitem}{\tiny\raisebox{0.2ex}{$\blacksquare$}}
+
+% ---------- Corner ribbon + logo + navy title ----------
+\setbeamertemplate{frametitle}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (NE) at (current page.north east);
+    % folded ribbon decoration in the top-right corner
+    \fill[usthblue] ([xshift=-1.9cm]NE) -- (NE) -- ([yshift=-1.5cm]NE) -- cycle;
+    \fill[usthred]  ([xshift=-1.9cm]NE) -- (NE) -- ([yshift=-0.6cm]NE) -- cycle;
+    % logo in the TOP-LEFT
+    \node[anchor=north west,xshift=0.35cm,yshift=-0.26cm] at (current page.north west)
+      {\IfFileExists{usth.png}{\includegraphics[height=0.9cm]{usth.png}}{}};
+  \end{tikzpicture}%
+  \vspace{0.28cm}\par
+  \hspace{2.2cm}{\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\Large\insertframetitle}\par
+  \vspace{0.22cm}
+}
+
+% ---------- Page number bottom-left ----------
+\setbeamertemplate{footline}{%
+  \hspace*{0.35cm}\raisebox{0.30cm}{\textcolor{usthblue}{\scriptsize\insertframenumber}}\par\vspace{0.05cm}
+}
+
+% ---------- Section/Title meta ----------
+\title{Autonomous Driving Car End-to-End Using Machine Learning Methods}
+\author{Dinh Duc Anh}
+\date{}
+
+\begin{document}
+
+%==================================================================
+% TITLE SLIDE (USTH template)
+%==================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  % --- header: logo top-left ---
+  \node[anchor=north west,xshift=0.6cm,yshift=-0.6cm] (logo) at (current page.north west)
+    {\IfFileExists{usth.png}{\includegraphics[height=1.3cm]{usth.png}}{\fbox{USTH}}};
+  % --- header: academy text ---
+  \node[anchor=west,xshift=0.3cm,align=left,text=usthblue,font=\bfseries\scriptsize] at (logo.east)
+    {VIETNAM ACADEMY OF SCIENCE AND TECHNOLOGY\\UNIVERSITY OF SCIENCE AND TECHNOLOGY OF HANOI};
+
+  % --- title band ---
+  \node[anchor=center,fill=usthgray,minimum width=10cm,minimum height=1.85cm,inner sep=0pt]
+    (band) at ([yshift=1.15cm]current page.center) {};
+  % red diagonal accent at left of band
+  \draw[usthred,line width=5pt]
+    ([xshift=-0.35cm,yshift=-0.15cm]band.north west) -- ([xshift=0.35cm,yshift=0.15cm]band.south west);
+  % big title text
+  \node[text=usthblue,font=\fontsize{24}{26}\bfseries] at (band.center)
+    {AUTONOMOUS DRIVING};
+  % subtitle
+  \node[anchor=north,text=usthblue,font=\bfseries\large,align=center,text width=12cm]
+    at ([yshift=-0.15cm]current page.center)
+    {Autonomous Driving Car End-to-End\\Using Machine Learning Methods};
+
+  % --- author / supervisor ---
+  \node[anchor=north,font=\large] at ([yshift=-1.7cm]current page.center)
+    {Student: Dinh Duc Anh \quad(22BA13010 -- ICT)};
+  \node[anchor=north,font=\large] at ([yshift=-2.4cm]current page.center)
+    {Supervisor: MSc. Le Nhu Chu Hiep};
+
+\end{tikzpicture}
+\end{frame}
+
+%==================================================================
+% OUTLINE
+%==================================================================
+\begin{frame}{Outline}
+  \begin{itemize}
+    \item Introduction
+    \item Related Works
+    \item Dataset
+    \item Methods
+    \item Results and Evaluation
+    \item Conclusion
+  \end{itemize}
+\end{frame}
+
+%==================================================================
+\section{Introduction}
+%==================================================================
+
+\begin{frame}{Introduction -- Motivation}
+  \textbf{Modern autonomous vehicles still struggle with:}
+  \begin{itemize}
+    \item Long-tail, unforeseen events and dense urban scenarios.
+    \item \textbf{Interaction}: a passenger or navigation app cannot simply \emph{tell} the car what to do in natural language.
+    \item \textbf{Large Language Models (LLMs)} bring reasoning and language understanding $\rightarrow$ safer, more controllable, language-following driving.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{center}
+    \IfFileExists{Figure_1.png}{\includegraphics[width=0.8\textwidth,height=4.1cm,keepaspectratio]{Figure_1.png}}{\fbox{Figure\_1}}\\
+    {\scriptsize Language-guided, closed-loop driving.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Introduction -- Problem Statement}
+  \begin{itemize}
+    \item Conventional end-to-end models use \textbf{fixed-format inputs}: sensor data + sparse target waypoints + discrete commands.
+    \item Text-only LLM pipelines (perception $\rightarrow$ text $\rightarrow$ decision) are \textbf{brittle to perception noise} and hard to optimize end-to-end.
+    \item Many LLM-based driving methods only work \textbf{open-loop} --- actions are compared to an expert but \emph{never executed} $\Rightarrow$ cumulative error, temporal consistency, and human--robot interaction go untested.
+  \end{itemize}
+  \vspace{0.25cm}
+  \begin{block}{Goal}
+    A \textbf{closed-loop, end-to-end, language-conditioned} driving agent that follows free-form instructions and reacts to real-time human notices.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Objectives \& Contributions}
+  \textbf{Objectives}
+  \begin{itemize}
+    \item Process multi-view camera + LiDAR \emph{and} language to directly generate control.
+    \item Adapt a \textbf{frozen} pre-trained LLM via lightweight bridging modules.
+    \item Build a language-guided driving dataset; evaluate closed-loop.
+  \end{itemize}
+  \vspace{0.15cm}
+  \textbf{Contributions}
+  \begin{itemize}
+    \item An end-to-end, closed-loop, language-guided driving framework.
+    \item A dataset of $\sim$64K instruction-following clips ($\sim$464K instructions).
+    \item Closed-loop evaluation on the language-guided LangAuto benchmark.
+  \end{itemize}
+\end{frame}
+
+%==================================================================
+\section{Related Works}
+%==================================================================
+
+\begin{frame}{Related Works}
+  \begin{itemize}
+    \item \textbf{End-to-end driving:} UniAD, ThinkTwice, ReasonNet, InterFuser, TCP, LAV --- strong driving, but no verbal interaction, low explainability.
+    \item \textbf{Multi-modal sensor fusion:} transformer fusion of camera + LiDAR into a Bird's-Eye-View (BEV) representation.
+    \item \textbf{LLMs / Vision-LLMs:} LLaMA, Vicuna, LLaVA, BLIP-2 --- strong reasoning and instruction following.
+    \item \textbf{LLM-based driving:} GPT-Driver, LanguageMPC, DriveGPT4 --- mostly \emph{open-loop}.
+    \item \textbf{Benchmarks:} prior CARLA benchmarks (Town05, Longest6) use discrete commands / target waypoints; \textbf{LangAuto} drives the agent \emph{only} by natural language.
+  \end{itemize}
+\end{frame}
+
+%==================================================================
+\section{Dataset}
+%==================================================================
+
+\begin{frame}{Dataset -- Simulation \& Data Collection}
+  \begin{itemize}
+    \item \textbf{CARLA 0.9.10.1} --- realistic, dynamic, closed-loop; \textbf{8 towns}, 21 weather $\times$ daylight conditions.
+    \item Rule-based \textbf{expert} with privileged info $\rightarrow \sim$3M frames over 2.5K routes.
+    \item \textbf{Sensors:} 4 RGB cameras (front, 2 side @ $60^\circ$, rear), $800\times600$, $100^\circ$ FOV + focus view; \textbf{LiDAR:} 64 channels, 10\,Hz, $\sim$600K pts/s.
+  \end{itemize}
+  \vspace{0.25cm}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+        \IfFileExists{Figure_7.png}{\includegraphics[width=\textwidth,height=4.0cm,keepaspectratio]{Figure_7.png}}{\fbox{Figure\_7}}\\
+        {\scriptsize Weather \& daylight conditions.}
+      \end{center}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+        \IfFileExists{Figure_8.png}{\includegraphics[width=\textwidth,height=4.0cm,keepaspectratio]{Figure_8.png}}{\fbox{Figure\_8}}\\
+        {\scriptsize The eight CARLA towns.}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dataset -- Parsing \& Language Annotation}
+  \begin{itemize}
+    \item Frames segmented into \textbf{clips}; each clip = one navigation instruction. Adversarial event $\rightarrow$ a \textbf{notice} instruction at that frame.
+    \item $\sim$\textbf{64K clips}, $\sim$464K instructions, 2--20\,s each; \textbf{56} instruction types, 8 phrasings each (ChatGPT).
+    \item Includes \textbf{misleading} and \textbf{connected} instructions.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{center}
+    \IfFileExists{Figure_3.png}{\includegraphics[width=0.78\textwidth,height=4.3cm,keepaspectratio]{Figure_3.png}}{\fbox{Figure\_3}}\\
+    {\scriptsize Clip length vs.\ instruction type.}
+  \end{center}
+\end{frame}
+
+%==================================================================
+\section{Methods}
+%==================================================================
+
+\begin{frame}{Methods -- Overall Pipeline}
+  \begin{center}
+    \vspace{0.2cm}
+    \IfFileExists{Figure_4.png}{\includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{Figure_4.png}}{\fbox{Figure\_4}}
+  \end{center}
+  \vspace{0.1cm}
+  \centering\footnotesize
+  sensors $\rightarrow$ vision encoder $\rightarrow$ token reducer $\rightarrow$ \textbf{frozen LLM} $\rightarrow$ waypoints $\rightarrow$ PID $\rightarrow$ control
+\end{frame}
+
+\begin{frame}{Methods -- Vision Encoder}
+  \begin{itemize}
+    \item \textbf{Images:} ResNet 2D backbone + transformer fuses views.
+    \item \textbf{LiDAR:} PointPillars + PointNet $\rightarrow$ BEV queries.
+    \item \textbf{BEV decoder}: BEV, waypoint, traffic-light tokens.
+    \item Pre-trained on detection / traffic-light / waypoint tasks, then \textbf{frozen}.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{center}
+    \IfFileExists{Figure_5.png}{\includegraphics[width=0.88\textwidth,height=4.5cm,keepaspectratio]{Figure_5.png}}{\fbox{Figure\_5}}\\
+    {\scriptsize Vision encoder with pre-training heads.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Methods -- Language Model Planner}
+  \begin{itemize}
+    \item \textbf{Frozen LLM} = the ``brain''; reasons over visual + instruction tokens.
+    \item \textbf{Tokenizer} encodes navigation + notice instructions.
+    \item \textbf{Query-based token reducer} (Q-Former): hundreds of visual tokens $\rightarrow M=4$ per frame; MLP adapter re-projects to LLM dimension.
+    \item \textbf{Adapters} predict (1) future \textbf{waypoints} and (2) an \textbf{instruction-completed} flag.
+    \item \textbf{PID controllers} convert waypoints $\rightarrow$ steering / throttle / brake.
+  \end{itemize}
+  \begin{block}{Only the token reducer + adapters are trained}
+    Vision encoder and LLM stay frozen $\Rightarrow$ tractable, data-efficient.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Methods -- Training, Metrics \& Benchmark}
+  \textbf{Two-stage training}
+  \begin{itemize}
+    \item \textbf{Stage 1:} vision-encoder pre-training on $\sim$3M frames (perception tasks).
+    \item \textbf{Stage 2:} instruction finetuning --- only bridging modules trained; misleading commands labeled ``completed'' ($\sim$1\,s later) so the agent \textbf{rejects} them; 75\% of notices dropped to avoid over-caution.
+  \end{itemize}
+  \vspace{0.1cm}
+  \textbf{Metrics:} \textbf{RC} Route Completion \quad \textbf{IS} Infraction Score \quad \textbf{DS} = RC $\times$ IS (primary).
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item \textbf{LangAuto benchmark} --- language-only, closed-loop: sub-tracks \emph{LangAuto} ($>$500\,m), \emph{Short} (150--500\,m), \emph{Tiny} ($<$150\,m); misleading instructions $\sim$5\% of the time.
+    \item \textbf{-Notice:} real-time human warnings. \quad \textbf{-Sequential:} merged 2--3-step instructions.
+  \end{itemize}
+\end{frame}
+
+%==================================================================
+\section{Results and Evaluation}
+%==================================================================
+
+\begin{frame}{Results -- LLM Backbones}
+  \centering
+  \begin{table}
+    \footnotesize
+    \begin{tabular}{@{}l ccc@{}}
+      \toprule
+      \textbf{Backbone} & \textbf{LangAuto DS $\uparrow$} & \textbf{Short DS $\uparrow$} & \textbf{Tiny DS $\uparrow$} \\ \midrule
+      Random Init.  & 10.7 & 14.2 & 20.1 \\
+      LLaMA         & 31.3 & 42.8 & 52.2 \\
+      LLaMA2        & 32.8 & 44.8 & 56.1 \\
+      Vicuna        & 33.5 & 45.3 & 55.5 \\
+      Vicuna-v1.5   & 34.0 & 47.0 & 59.0 \\
+      \textbf{LLaVA-v1.5} & \textbf{36.2} & \textbf{50.6} & \textbf{66.5} \\ \bottomrule
+    \end{tabular}
+  \end{table}
+  \begin{itemize}
+    \item Pre-trained LLMs hugely beat a randomly initialized backbone.
+    \item Multi-modal \textbf{LLaVA-v1.5} is best across all three sub-tracks.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Results -- Notice Handling}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}l l ccc@{}}
+        \toprule
+        & \textbf{Track} & \textbf{IS $\uparrow$} & \textbf{Veh. $\downarrow$} & \textbf{RedL. $\downarrow$} \\ \midrule
+        \multirow{2}{*}{LLaVA-v1.5}  & LangAuto & 0.81 & 0.33 & 0.92 \\
+                                     & +Notice  & \textbf{0.87} & \textbf{0.17} & \textbf{0.50} \\ \midrule
+        \multirow{2}{*}{Vicuna-v1.5} & LangAuto & 0.85 & 0.30 & 1.18 \\
+                                     & +Notice  & \textbf{0.91} & \textbf{0.15} & \textbf{0.56} \\ \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Real-time notices \textbf{raise IS} and roughly \textbf{halve collisions / red-light violations}.
+        \item The model \textbf{rejects} a misleading instruction and takes a safe path.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.15cm}
+  \begin{center}
+    \IfFileExists{Figure_6.png}{\includegraphics[width=0.7\textwidth,height=3.9cm,keepaspectratio]{Figure_6.png}}{\fbox{Figure\_6}}\\
+    {\scriptsize Waypoints under varied / misleading instructions.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Results -- Sequential Instructions \& Ablations}
+  \begin{center}
+    \textbf{Sequential instructions}\\[3pt]
+    \small
+    \begin{tabular}{@{}l l ccc@{}}
+      \toprule
+      \textbf{Backbone} & \textbf{Track} & \textbf{DS $\uparrow$} & \textbf{RC $\uparrow$} & \textbf{IS $\uparrow$} \\ \midrule
+      \multirow{2}{*}{LLaVA-v1.5}  & LangAuto    & 36.2 & 46.5 & 0.81 \\
+                                   & -Sequential & 34.0 & 43.7 & 0.81 \\ \midrule
+      \multirow{2}{*}{Vicuna-v1.5} & LangAuto    & 34.0 & 39.0 & 0.85 \\
+                                   & -Sequential & 31.9 & 37.1 & 0.84 \\ \bottomrule
+    \end{tabular}
+    \normalsize\\[6pt]
+    \textbf{Module ablation (LangAuto)}\\[3pt]
+    \small
+    \begin{tabular}{@{}l ccc@{}}
+      \toprule
+      \textbf{Module design} & \textbf{DS $\uparrow$} & \textbf{RC $\uparrow$} & \textbf{IS $\uparrow$} \\ \midrule
+      Baseline (LLaVA-v1.5)   & 36.2 & 46.5 & 0.81 \\
+      w/o token reducer       & 31.7 & 41.2 & 0.79 \\
+      w/o BEV tokens          & 33.9 & 45.9 & 0.72 \\
+      w/o visual pre-training & \textbf{16.9} & 24.1 & 0.70 \\ \bottomrule
+    \end{tabular}
+    \normalsize\\[6pt]
+    {\footnotesize Moderate sequential drop $\Rightarrow$ \textbf{completion flag} tracks multi-step commands; \textbf{visual pre-training dominates} (DS $36.2 \rightarrow 16.9$). Best sample rate 2; keep 25\% notice data.}
+  \end{center}
+\end{frame}
+
+%==================================================================
+\section{Conclusion}
+%==================================================================
+
+\begin{frame}{Conclusion \& Future Work}
+  \textbf{Conclusion}
+  \begin{itemize}
+    \item An end-to-end, closed-loop, \textbf{language-guided} driving framework: frozen vision encoder + frozen LLM + lightweight bridging modules.
+    \item Follows complex instructions, uses notices to cut collisions, handles long sequential commands, rejects misleading ones; perception pre-training dominates.
+    \item Practical: reuses the CARLA Leaderboard harness; frozen-backbone design keeps the 7B LLM memory-tractable (no LLM gradients).
+  \end{itemize}
+  \vspace{0.15cm}
+  \textbf{Future Work}
+  \begin{itemize}
+    \item Smaller / quantized backbones $\rightarrow$ embedded deployment.
+    \item Agent explains its decisions back to the passenger.
+    \item Bridge the simulation-to-reality gap on real sensor data.
+  \end{itemize}
+\end{frame}
+
+%==================================================================
+% THANK YOU
+%==================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=center,text=usthblue,font=\fontsize{30}{32}\bfseries] at ([yshift=0.6cm]current page.center)
+    {Thank you!};
+  \node[anchor=north,font=\large,text=bodygray] at ([yshift=-0.4cm]current page.center)
+    {Questions \& Discussion};
+\end{tikzpicture}
+\end{frame}
+
+\end{document}
